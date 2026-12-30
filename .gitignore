@@ -69,3 +69,18 @@ pnpm-debug.log*
 
 # Rust / Tauri
 src-tauri/target/
+
+# Secrets and generated local files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials.json
+.cache/
+build/
+__pycache__/

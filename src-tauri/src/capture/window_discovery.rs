@@ -4,16 +4,16 @@ use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::path::Path;
 
-use sysinfo::{
-    Pid, Process, ProcessesToUpdate, ProcessRefreshKind, System, UpdateKind,
-};
+use sysinfo::{Pid, Process, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
 use crate::capture::assistant::{
     assistant_background_noise, assistant_basename_skip_for_capture,
-    assistant_chromium_subprocess_cmd, cwd_hint_for_editor, process_cmdline_full,
-    CandidateKind, ClassificationConfidence, RunningAppCandidate,
+    assistant_chromium_subprocess_cmd, cwd_hint_for_editor, process_cmdline_full, CandidateKind,
+    ClassificationConfidence, RunningAppCandidate,
 };
-use crate::capture::classifier::{classify, flatpak_snap_path_hint, user_session_active, ScoreInput};
+use crate::capture::classifier::{
+    classify, flatpak_snap_path_hint, user_session_active, ScoreInput,
+};
 use crate::capture::desktop_index::{humanize_basename, DesktopIndex};
 use crate::platform::{
     denylisted_basename, executable_basename, has_resolved_executable, resolve_process_executable,
@@ -188,12 +188,7 @@ fn build_candidate_from_title(
         executable: exe.clone(),
         label: basename_from_path(&exe),
         cmd_preview: window.title.clone(),
-        cwd_hint: cwd_hint_for_editor(
-            &basename,
-            window.pid.max(11),
-            &[],
-            Some(&window.title),
-        ),
+        cwd_hint: cwd_hint_for_editor(&basename, window.pid.max(11), &[], Some(&window.title)),
         kind,
         display_name: entry.name.clone(),
         icon_name: entry.icon.clone(),
@@ -232,8 +227,7 @@ fn discover_from_processes(
             desktop,
             workspace,
             my_pid,
-            workspace.has_window_for_pid(pid_u32)
-                || workspace.workspace_for_pid(pid_u32).is_some(),
+            workspace.has_window_for_pid(pid_u32) || workspace.workspace_for_pid(pid_u32).is_some(),
             window_list_available,
         ) {
             out.push(c);
@@ -463,12 +457,7 @@ fn enrich_editor_cwd_hints(candidates: &mut [RunningAppCandidate]) {
             .and_then(|s| s.to_str())
             .map(|s| s.to_lowercase())
             .unwrap_or_default();
-        if let Some(hint) = cwd_hint_for_editor(
-            &basename,
-            c.pid,
-            &[],
-            c.window_title.as_deref(),
-        ) {
+        if let Some(hint) = cwd_hint_for_editor(&basename, c.pid, &[], c.window_title.as_deref()) {
             c.cwd_hint = Some(hint);
         }
     }
@@ -573,7 +562,9 @@ mod tests {
                 .is_some_and(|t| t.contains("sekai-site"))
             {
                 assert!(
-                    c.cwd_hint.as_ref().is_some_and(|p| p.contains("sekai-site")),
+                    c.cwd_hint
+                        .as_ref()
+                        .is_some_and(|p| p.contains("sekai-site")),
                     "discover missing cwd_hint for {:?}: {:?}",
                     c.window_title,
                     c.cwd_hint
@@ -610,8 +601,15 @@ mod tests {
     #[ignore = "requires live session"]
     fn live_discover_includes_app_kind_rows() {
         let apps = discover_running_app_candidates();
-        let app_rows: Vec<_> = apps.iter().filter(|c| c.kind == CandidateKind::App).collect();
-        println!("[live] candidates={} app_rows={}", apps.len(), app_rows.len());
+        let app_rows: Vec<_> = apps
+            .iter()
+            .filter(|c| c.kind == CandidateKind::App)
+            .collect();
+        println!(
+            "[live] candidates={} app_rows={}",
+            apps.len(),
+            app_rows.len()
+        );
         for c in app_rows.iter().take(15) {
             println!(
                 "  kind={:?} name={} title={:?} ws={:?}",

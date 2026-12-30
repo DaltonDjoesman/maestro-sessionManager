@@ -66,10 +66,7 @@ pub async fn activate_session_profile(
                 }
                 steps.push(browser_row(&outcome));
             }
-            PlannedActivationItem::Application {
-                spec,
-                skip_detail,
-            } => {
+            PlannedActivationItem::Application { spec, skip_detail } => {
                 if let Some(detail) = skip_detail {
                     if let Some(ref mut f) = log_file {
                         log_line(f, &format!("skip app {}: {detail}", spec.executable));

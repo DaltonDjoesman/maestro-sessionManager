@@ -1,4 +1,4 @@
-import { useEffect, useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { t } from "../i18n";
 import type {
   ActivateSessionResult,
@@ -94,6 +94,24 @@ function formatArgv(argv: string[]): string {
   return argv.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" ");
 }
 
+function prefersReducedMotion(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function overlayExitMs(): number {
+  if (prefersReducedMotion()) return 0;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--duration-base").trim();
+  if (raw.endsWith("ms")) {
+    const ms = Number.parseFloat(raw);
+    if (Number.isFinite(ms)) return ms;
+  }
+  if (raw.endsWith("s")) {
+    const ms = Number.parseFloat(raw) * 1000;
+    if (Number.isFinite(ms)) return ms;
+  }
+  return 220;
+}
+
 export function ActivationTerminalOverlay({
   open,
   sessionLabel,
@@ -106,6 +124,8 @@ export function ActivationTerminalOverlay({
   onOpenLog,
 }: ActivationTerminalOverlayProps) {
   const titleId = useId();
+  const [mounted, setMounted] = useState(open);
+  const [leaving, setLeaving] = useState(false);
   const isPreview = mode === "preview";
   const steps = result?.steps ?? [];
   const preview = previewSteps ?? [];
@@ -115,7 +135,7 @@ export function ActivationTerminalOverlay({
   const titlePrefix = isPreview ? t.activation.previewTitle : t.activation.title;
 
   useEffect(() => {
-    if (!open) return;
+    if (!mounted) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -124,13 +144,33 @@ export function ActivationTerminalOverlay({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [mounted, onClose]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      setLeaving(false);
+      return;
+    }
+    if (!mounted) return;
+    if (prefersReducedMotion()) {
+      setMounted(false);
+      setLeaving(false);
+      return;
+    }
+    setLeaving(true);
+    const timer = window.setTimeout(() => {
+      setMounted(false);
+      setLeaving(false);
+    }, overlayExitMs());
+    return () => window.clearTimeout(timer);
+  }, [open, mounted]);
+
+  if (!mounted) return null;
 
   return (
     <div
-      className="terminal-overlay"
+      className={`terminal-overlay${leaving ? " terminal-overlay--leaving" : " terminal-overlay--open"}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}

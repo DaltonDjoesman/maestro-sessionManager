@@ -9,9 +9,7 @@ use std::time::{Duration, Instant};
 use cosmic_protocols::toplevel_info::v1::client::{
     zcosmic_toplevel_handle_v1, zcosmic_toplevel_info_v1,
 };
-use wayland_client::{
-    protocol::wl_registry, Connection, Dispatch, Proxy, QueueHandle,
-};
+use wayland_client::{protocol::wl_registry, Connection, Dispatch, Proxy, QueueHandle};
 use wayland_protocols::ext::foreign_toplevel_list::v1::client::{
     ext_foreign_toplevel_handle_v1, ext_foreign_toplevel_list_v1,
 };
@@ -226,13 +224,7 @@ fn enrich_cosmic_workspaces(
                 .unwrap_or_default();
             let known: Vec<_> = ws_ids
                 .iter()
-                .map(|id| {
-                    format!(
-                        "{}→{:?}",
-                        id,
-                        state.workspace_index.get(id).copied()
-                    )
-                })
+                .map(|id| format!("{}→{:?}", id, state.workspace_index.get(id).copied()))
                 .collect();
             eprintln!(
                 "[maestro:ws] foreign={} desktop={:?} app_id={:?} title={:?} enters={:?} state={:?} resolve={}",
@@ -341,7 +333,10 @@ impl Dispatch<wl_registry::WlRegistry, ()> for SnapshotState {
                     let ver = version.min(3);
                     let info = registry
                         .bind::<zcosmic_toplevel_info_v1::ZcosmicToplevelInfoV1, _, _>(
-                            name, ver, qh, (),
+                            name,
+                            ver,
+                            qh,
+                            (),
                         );
                     state.cosmic_info = Some((info, ver));
                 }
@@ -684,9 +679,6 @@ mod tests {
         assert_eq!(merged.windows().len(), 2);
     }
 
-    
-
-
     #[test]
     #[ignore = "requires live Cosmic Wayland session"]
     fn live_cosmic_workspaces_attach_distinct_indices() {
@@ -724,10 +716,7 @@ mod tests {
             missing.len()
         );
         for r in &missing {
-            println!(
-                "  MISSING app_id={:?} title={}",
-                r.app_id, r.title
-            );
+            println!("  MISSING app_id={:?} title={}", r.app_id, r.title);
         }
         // Diagnostic only — always pass when the session responds.
         assert!(!records.is_empty());

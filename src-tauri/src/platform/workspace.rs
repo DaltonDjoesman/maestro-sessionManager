@@ -265,7 +265,11 @@ fn load_wmctrl_records() -> Option<Vec<WindowRecord>> {
 }
 
 /// Parse `wmctrl -l -p` lines: `0xID  DESKTOP  PID  HOST  TITLE...`
-fn parse_wmctrl_lp(text: &str, windows: &mut Vec<WindowRecord>, pid_to_desktop: &mut HashMap<u32, u32>) {
+fn parse_wmctrl_lp(
+    text: &str,
+    windows: &mut Vec<WindowRecord>,
+    pid_to_desktop: &mut HashMap<u32, u32>,
+) {
     for line in text.lines() {
         let line = line.trim();
         if line.is_empty() {
@@ -277,7 +281,10 @@ fn parse_wmctrl_lp(text: &str, windows: &mut Vec<WindowRecord>, pid_to_desktop: 
             Some(d) if d >= 0 => d as u32,
             _ => continue,
         };
-        let pid = parts.next().and_then(|s| s.parse::<u32>().ok()).unwrap_or(0);
+        let pid = parts
+            .next()
+            .and_then(|s| s.parse::<u32>().ok())
+            .unwrap_or(0);
         let _host = parts.next();
         let title = parts.collect::<Vec<_>>().join(" ");
         windows.push(WindowRecord {
@@ -340,10 +347,7 @@ mod tests {
             title: "Project structure - noteTaking - Obsidian 1.12.7".into(),
             app_id: None,
         });
-        assert_eq!(
-            index.workspace_for_title_hint("Obsidian"),
-            Some(5)
-        );
+        assert_eq!(index.workspace_for_title_hint("Obsidian"), Some(5));
     }
 
     #[test]
@@ -363,7 +367,10 @@ mod tests {
         });
         // Must not pick .min() (workspace 1) when siblings disagree.
         assert_eq!(index.workspace_for_title_hint("Vivaldi"), None);
-        assert_eq!(index.workspace_for_executable("/opt/vivaldi/vivaldi", "Vivaldi"), None);
+        assert_eq!(
+            index.workspace_for_executable("/opt/vivaldi/vivaldi", "Vivaldi"),
+            None
+        );
     }
 
     #[test]
@@ -383,7 +390,10 @@ mod tests {
             app_id: Some("vivaldi-stable".into()),
         });
         assert_eq!(index.workspace_for_title_hint("Vivaldi"), None);
-        assert_eq!(index.workspace_for_executable("/opt/vivaldi/vivaldi", "Vivaldi"), None);
+        assert_eq!(
+            index.workspace_for_executable("/opt/vivaldi/vivaldi", "Vivaldi"),
+            None
+        );
         let gemini = index
             .windows
             .iter()
@@ -523,6 +533,10 @@ mod tests {
             .iter()
             .filter(|w| w.title.contains("Slack"))
             .collect();
-        assert_eq!(slack.len(), 1, "Slack must not be duplicated across sources");
+        assert_eq!(
+            slack.len(),
+            1,
+            "Slack must not be duplicated across sources"
+        );
     }
 }

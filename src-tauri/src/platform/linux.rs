@@ -33,7 +33,10 @@ pub(crate) fn resolve_process_executable(proc: &Process) -> String {
         .map(|a| strip_deleted_exe_suffix(&a.to_string_lossy()).to_string())
         .filter(|s| !s.is_empty() && s != "/proc/self/exe");
 
-    for candidate in [from_exe.as_deref(), from_cmd.as_deref()].into_iter().flatten() {
+    for candidate in [from_exe.as_deref(), from_cmd.as_deref()]
+        .into_iter()
+        .flatten()
+    {
         if Path::new(candidate).is_file() {
             return candidate.to_string();
         }
@@ -222,7 +225,10 @@ pub(crate) fn denylisted_basename(b: &str) -> bool {
         "docker-proxy",
     ];
     let lower = b.to_lowercase();
-    if EXACT.iter().any(|&x| x.eq_ignore_ascii_case(lower.as_str())) {
+    if EXACT
+        .iter()
+        .any(|&x| x.eq_ignore_ascii_case(lower.as_str()))
+    {
         return true;
     }
     // Families of long‑running infrastructure daemons (basename is often the helper binary).
@@ -234,7 +240,11 @@ pub(crate) fn denylisted_basename(b: &str) -> bool {
         "ibus-",
         "xdg-desktop-portal",
     ];
-    if PREFIX_DENY.iter().copied().any(|prefix| lower.starts_with(prefix)) {
+    if PREFIX_DENY
+        .iter()
+        .copied()
+        .any(|prefix| lower.starts_with(prefix))
+    {
         return true;
     }
     if lower.ends_with("crashpad_handler") {
@@ -280,17 +290,17 @@ mod tests {
             ),
             "/home/u/.local/share/cursor-editor/usr/share/cursor/cursor"
         );
-        assert_eq!(strip_deleted_exe_suffix("/usr/bin/cursor"), "/usr/bin/cursor");
+        assert_eq!(
+            strip_deleted_exe_suffix("/usr/bin/cursor"),
+            "/usr/bin/cursor"
+        );
     }
 
     #[test]
     fn executable_basename_from_path_is_file_component_lower() {
         assert_eq!(executable_basename("/usr/bin/Foo"), "foo");
         assert_eq!(executable_basename("Cursor"), "cursor");
-        assert_eq!(
-            executable_basename("/usr/bin/chrome (deleted)"),
-            "chrome"
-        );
+        assert_eq!(executable_basename("/usr/bin/chrome (deleted)"), "chrome");
     }
 
     #[test]

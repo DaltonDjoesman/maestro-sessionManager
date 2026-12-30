@@ -193,7 +193,11 @@ impl ProfileDirectory {
     }
 
     /// Parse JSON from another machine/editor, validate, assign a new `session_id`, set `name`, and save under this root.
-    pub fn import_profile_json(&self, json: &str, display_name: &str) -> Result<DuplicateProfileResult, ProfileError> {
+    pub fn import_profile_json(
+        &self,
+        json: &str,
+        display_name: &str,
+    ) -> Result<DuplicateProfileResult, ProfileError> {
         fs::create_dir_all(&self.root)?;
         let name = display_name.trim();
         if name.is_empty() {
@@ -204,12 +208,11 @@ impl ProfileDirectory {
         }
 
         let bytes = json.as_bytes();
-        let mut profile: SessionProfile = serde_json::from_slice(bytes).map_err(|e| {
-            ProfileError::InvalidJson {
+        let mut profile: SessionProfile =
+            serde_json::from_slice(bytes).map_err(|e| ProfileError::InvalidJson {
                 path: "import.json".into(),
                 message: e.to_string(),
-            }
-        })?;
+            })?;
         profile.validate("<import>")?;
         profile.session_id = Uuid::new_v4().to_string();
         profile.name = name.to_string();
@@ -229,7 +232,11 @@ impl ProfileDirectory {
     }
 
     /// Resolve `user_path` (absolute or relative to root).
-    fn resolve_under_root(&self, user_path: &str, allow_missing: bool) -> Result<PathBuf, ProfileError> {
+    fn resolve_under_root(
+        &self,
+        user_path: &str,
+        allow_missing: bool,
+    ) -> Result<PathBuf, ProfileError> {
         let raw = Path::new(user_path.trim());
         let candidate = if raw.is_absolute() {
             raw.to_path_buf()
@@ -259,10 +266,11 @@ impl ProfileDirectory {
 }
 
 fn parse_and_validate(path_label: &str, bytes: &[u8]) -> Result<SessionProfile, ProfileError> {
-    let profile: SessionProfile = serde_json::from_slice(bytes).map_err(|e| ProfileError::InvalidJson {
-        path: path_label.to_string(),
-        message: e.to_string(),
-    })?;
+    let profile: SessionProfile =
+        serde_json::from_slice(bytes).map_err(|e| ProfileError::InvalidJson {
+            path: path_label.to_string(),
+            message: e.to_string(),
+        })?;
     profile.validate(path_label)?;
     Ok(profile.normalize())
 }

@@ -10,7 +10,10 @@ const SETTINGS_FILE_NAME: &str = "settings.json";
 /// Resolved path for global settings (`$XDG_CONFIG_HOME/maestro/settings.json`).
 pub fn settings_file_path() -> Result<PathBuf, SettingsError> {
     dirs::config_dir()
-        .map(|base| base.join(super::defaults::APP_DIR_NAME).join(SETTINGS_FILE_NAME))
+        .map(|base| {
+            base.join(super::defaults::APP_DIR_NAME)
+                .join(SETTINGS_FILE_NAME)
+        })
         .ok_or_else(|| {
             SettingsError::DataDirUnavailable(
                 "could not resolve config directory (XDG_CONFIG_HOME / ~/.config)".into(),
@@ -71,8 +74,8 @@ impl SettingsStore {
             fs::create_dir_all(parent).map_err(SettingsError::Io)?;
         }
 
-        let json =
-            serde_json::to_string_pretty(settings).map_err(|e| SettingsError::Message(e.to_string()))?;
+        let json = serde_json::to_string_pretty(settings)
+            .map_err(|e| SettingsError::Message(e.to_string()))?;
         let tmp_path = self.path.with_extension("json.tmp");
         fs::write(&tmp_path, json).map_err(SettingsError::Io)?;
         fs::rename(&tmp_path, &self.path).map_err(SettingsError::Io)?;

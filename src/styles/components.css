@@ -14,7 +14,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    filter var(--duration-fast) var(--ease-out);
 }
 
 .btn:hover:not(:disabled) {
@@ -24,6 +30,7 @@
 
 .btn:active:not(:disabled) {
   transform: scale(0.98);
+  filter: brightness(0.96);
 }
 
 .btn:focus-visible {
@@ -210,7 +217,7 @@
 .search-input {
   width: 100%;
   height: 36px;
-  background-color: var(--surface);
+  background-color: var(--field);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 0 12px 0 36px;
@@ -223,7 +230,7 @@
 .search-input:focus {
   outline: none;
   border-color: var(--border-focus);
-  background-color: var(--bg);
+  background-color: var(--field);
   box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 25%, transparent);
 }
 
@@ -313,7 +320,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -322,7 +329,7 @@
 .profile-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
+  gap: 20px;
 }
 
 .profile-card {
@@ -336,13 +343,27 @@
   min-height: 156px;
   position: relative;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    filter var(--duration-fast) var(--ease-out);
 }
 
 .profile-card:hover {
   transform: translateY(-2px);
   border-color: var(--border-focus);
   box-shadow: var(--shadow-md);
+}
+
+.profile-card:active,
+.profile-card:hover:active {
+  transform: scale(0.99);
+  filter: brightness(0.97);
+}
+
+.card-body.profile-card--clickable:active {
+  filter: brightness(0.97);
 }
 
 .profile-card--highlight {
@@ -419,7 +440,7 @@
 
 .badge-accent {
   background-color: var(--accent-dim);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .badge-danger {
@@ -619,7 +640,7 @@
 .field input,
 .field textarea {
   height: 36px;
-  background-color: var(--bg);
+  background-color: var(--field);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 0 12px;
@@ -633,7 +654,7 @@
   width: 100%;
   height: 36px;
   min-height: 36px;
-  background-color: var(--bg);
+  background-color: var(--field);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 0 36px 0 12px;
@@ -708,9 +729,11 @@
   justify-content: center;
   backdrop-filter: blur(4px);
   padding: 24px;
+  animation: motion-enter var(--duration-base) var(--ease-out) both;
 }
 
 .modal-card {
+  animation: motion-enter var(--duration-base) var(--ease-out) both;
   width: min(480px, 100%);
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -766,6 +789,34 @@
   flex-direction: column;
   font-family: var(--font-mono);
   color: var(--fg);
+  animation: motion-enter var(--duration-base) var(--ease-out) both;
+}
+
+.terminal-overlay--leaving {
+  pointer-events: none;
+  animation: motion-exit var(--duration-base) var(--ease-out) both;
+}
+
+@keyframes motion-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-exit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .terminal-header {

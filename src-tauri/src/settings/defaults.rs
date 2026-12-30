@@ -12,8 +12,7 @@ pub fn maestro_data_dir() -> Result<PathBuf, SettingsError> {
         .map(|base| base.join(APP_DIR_NAME))
         .ok_or_else(|| {
             SettingsError::DataDirUnavailable(
-                "could not resolve a local data directory (XDG_DATA_HOME / ~/.local/share)"
-                    .into(),
+                "could not resolve a local data directory (XDG_DATA_HOME / ~/.local/share)".into(),
             )
         })
 }

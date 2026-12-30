@@ -5,7 +5,10 @@ use crate::profiles::SessionProfile;
 use super::ActivationError;
 
 /// Run all checks that must pass before any browser or application spawn.
-pub fn validate_before_activation(profile: &SessionProfile, path_label: &str) -> Result<(), ActivationError> {
+pub fn validate_before_activation(
+    profile: &SessionProfile,
+    path_label: &str,
+) -> Result<(), ActivationError> {
     profile.validate(path_label)?;
     Ok(())
 }

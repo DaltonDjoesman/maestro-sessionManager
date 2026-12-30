@@ -77,7 +77,9 @@ pub(crate) fn assistant_background_noise(executable: &str, cmd: &str) -> bool {
         return true;
     }
     if el.contains("globalstorage")
-        && (el.contains("clangd") || cl.contains("clangd") || el.contains("llvm-vs-code-extensions"))
+        && (el.contains("clangd")
+            || cl.contains("clangd")
+            || el.contains("llvm-vs-code-extensions"))
     {
         return true;
     }
@@ -96,7 +98,13 @@ pub(crate) fn assistant_background_noise(executable: &str, cmd: &str) -> bool {
         .unwrap_or_default();
     if matches!(
         base.as_str(),
-        "touchegg" | "vboxsvc" | "vboxheadless" | "vboxnetadp" | "vboxnetflt" | "obexd" | "oosplash"
+        "touchegg"
+            | "vboxsvc"
+            | "vboxheadless"
+            | "vboxnetadp"
+            | "vboxnetflt"
+            | "obexd"
+            | "oosplash"
     ) {
         return true;
     }
@@ -334,7 +342,10 @@ fn resolve_workspace_folder_from_storage(
     None
 }
 
-fn editor_path_from_cmdline_matching_name(cmd: &[std::ffi::OsString], workspace_name: &str) -> Option<String> {
+fn editor_path_from_cmdline_matching_name(
+    cmd: &[std::ffi::OsString],
+    workspace_name: &str,
+) -> Option<String> {
     let needle = workspace_name.to_lowercase();
     let mut best: Option<String> = None;
     for arg in cmd.iter().skip(1) {
@@ -382,7 +393,10 @@ fn editor_path_from_cmdline_best(cmd: &[std::ffi::OsString]) -> Option<String> {
             } else {
                 p.parent()?.to_string_lossy().into_owned()
             };
-            if home.as_ref().is_some_and(|h| h.as_path() == std::path::Path::new(&folder)) {
+            if home
+                .as_ref()
+                .is_some_and(|h| h.as_path() == std::path::Path::new(&folder))
+            {
                 continue;
             }
             let replace = best
@@ -509,9 +523,9 @@ mod assistant_filter_tests {
 
     use super::{
         assistant_background_noise, assistant_chromium_subprocess_cmd, cwd_hint_for_editor,
-        decode_file_uri, editor_path_from_arg, folder_from_workspace_json,
-        resolve_workspace_folder_from_storage, strip_editor_app_suffix,
-        editor_workspace_storage_root, workspace_display_name_from_title,
+        decode_file_uri, editor_path_from_arg, editor_workspace_storage_root,
+        folder_from_workspace_json, resolve_workspace_folder_from_storage, strip_editor_app_suffix,
+        workspace_display_name_from_title,
     };
 
     #[test]
@@ -541,7 +555,10 @@ mod assistant_filter_tests {
     #[test]
     fn workspace_display_name_from_vscode_title() {
         assert_eq!(
-            workspace_display_name_from_title("vite.config.ts - openspectutorial - Cursor", "cursor"),
+            workspace_display_name_from_title(
+                "vite.config.ts - openspectutorial - Cursor",
+                "cursor"
+            ),
             Some("openspectutorial".into())
         );
         assert_eq!(
@@ -552,9 +569,9 @@ mod assistant_filter_tests {
 
     #[test]
     fn folder_from_real_sekai_json() {
-        let path = dirs::home_dir()
-            .unwrap()
-            .join(".config/Cursor/User/workspaceStorage/70e5f8251724403394c76a59c7b6a685/workspace.json");
+        let path = dirs::home_dir().unwrap().join(
+            ".config/Cursor/User/workspaceStorage/70e5f8251724403394c76a59c7b6a685/workspace.json",
+        );
         if !path.is_file() {
             return;
         }
@@ -579,7 +596,10 @@ mod assistant_filter_tests {
         if !expected.is_dir() {
             return;
         }
-        assert_eq!(editor_workspace_storage_root("cursor").as_ref(), Some(&expected));
+        assert_eq!(
+            editor_workspace_storage_root("cursor").as_ref(),
+            Some(&expected)
+        );
     }
 
     #[test]
@@ -642,10 +662,7 @@ mod assistant_filter_tests {
 
     #[test]
     fn cwd_hint_uses_cmdline_folder_before_proc_cwd() {
-        let cmd = vec![
-            OsString::from("/usr/bin/cursor"),
-            OsString::from("/tmp"),
-        ];
+        let cmd = vec![OsString::from("/usr/bin/cursor"), OsString::from("/tmp")];
         let hint = cwd_hint_for_editor("cursor", 1, &cmd, None);
         assert_eq!(hint.as_deref(), Some("/tmp"));
     }
@@ -653,7 +670,9 @@ mod assistant_filter_tests {
     #[test]
     fn chromium_subprocess_cmd_detects_common_types() {
         assert!(assistant_chromium_subprocess_cmd("--type=renderer"));
-        assert!(!assistant_chromium_subprocess_cmd("/opt/TickTick/ticktick --user-data-dir=/x"));
+        assert!(!assistant_chromium_subprocess_cmd(
+            "/opt/TickTick/ticktick --user-data-dir=/x"
+        ));
     }
 
     #[test]

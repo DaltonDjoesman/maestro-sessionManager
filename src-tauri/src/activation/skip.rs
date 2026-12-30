@@ -28,7 +28,10 @@ pub fn collect_running_executable_basenames() -> HashSet<String> {
 }
 
 /// When `skip_if_running` is true for the entry and a matching basename is running, return a UI detail string.
-pub fn entry_skip_detail(entry: &ApplicationLaunchEntry, running: &HashSet<String>) -> Option<String> {
+pub fn entry_skip_detail(
+    entry: &ApplicationLaunchEntry,
+    running: &HashSet<String>,
+) -> Option<String> {
     if !matches!(entry.skip_if_running, Some(true)) {
         return None;
     }

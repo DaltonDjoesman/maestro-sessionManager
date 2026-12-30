@@ -40,6 +40,7 @@ export function SessionHubPage({
   onPreviewComplete,
 }: SessionHubPageProps) {
   const [rows, setRows] = useState<ProfileCatalogEntry[]>([]);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [activatingPath, setActivatingPath] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,16 +52,14 @@ export function SessionHubPage({
   const lastSessionPath = profilesRoot.trim() ? loadLastSessionPath(profilesRoot) : null;
 
   const refresh = useCallback(async () => {
-    setBusy(true);
     setError(null);
     try {
       const list = await invoke<ProfileCatalogEntry[]>("list_session_profiles");
       setRows(list);
     } catch (e) {
-      setRows([]);
       setError(String(e));
     } finally {
-      setBusy(false);
+      setCatalogLoaded(true);
     }
   }, []);
 
@@ -156,7 +155,8 @@ export function SessionHubPage({
     [filteredRows, pins, lastSessionRow, lastSessionPath, search],
   );
 
-  const catalogEmpty = rows.length === 0 && !busy && !search.trim();
+  const catalogEmpty = catalogLoaded && rows.length === 0 && !error && !search.trim();
+  const showLoadingHint = !catalogLoaded && rows.length === 0;
 
   const handleCreate = async () => {
     setBusy(true);
@@ -306,7 +306,7 @@ export function SessionHubPage({
             <button
               type="button"
               className={`card-btn${pinned ? " card-btn-active" : ""}`}
-              disabled={busy || !r.valid}
+              disabled={!r.valid}
               title={pinned ? t.hub.unpin : t.hub.pin}
               aria-pressed={pinned}
               onClick={(ev) => {
@@ -341,7 +341,8 @@ export function SessionHubPage({
             <button
               type="button"
               className="btn btn-activate btn-compact"
-              disabled={busy || !r.valid || isActivating}
+              disabled={!r.valid || isActivating}
+              aria-busy={isActivating}
               onClick={() => void activateProfile(r)}
             >
               {isActivating ? t.hub.working : t.hub.activate}
@@ -353,7 +354,6 @@ export function SessionHubPage({
               className="card-btn"
               aria-label={t.hub.more}
               aria-expanded={menuOpen}
-              disabled={busy}
               onClick={() => setOpenMenuPath(menuOpen ? null : r.filePath)}
             >
               ···
@@ -437,7 +437,6 @@ export function SessionHubPage({
             placeholder={t.hub.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            disabled={busy}
             aria-label={t.hub.search}
           />
         </div>
@@ -452,29 +451,31 @@ export function SessionHubPage({
           <button
             type="button"
             className="btn btn-secondary"
-            disabled={busy}
             onClick={() => importFileRef.current?.click()}
           >
             {t.hub.import}
           </button>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void handleCreate()}>
+          <button type="button" className="btn btn-primary" onClick={() => void handleCreate()}>
             {t.hub.newSession}
           </button>
         </div>
       </div>
 
-      {catalogEmpty ? (
+      {showLoadingHint ? (
+        <p className="view-subtitle" role="status">
+          {t.hub.loading}
+        </p>
+      ) : error && rows.length === 0 ? null : catalogEmpty ? (
         <section className="hub-empty-state" aria-live="polite">
           <h2 className="hub-empty-title">{t.hub.emptyTitle}</h2>
           <p className="view-subtitle">{t.hub.emptyBody}</p>
           <div className="hub-empty-actions">
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void handleCreate()}>
+            <button type="button" className="btn btn-primary" onClick={() => void handleCreate()}>
               {t.hub.emptyCreate}
             </button>
             <button
               type="button"
               className="btn btn-secondary"
-              disabled={busy}
               onClick={() => void handleCreateFromExample()}
             >
               {t.hub.emptyFromExample}
@@ -491,7 +492,7 @@ export function SessionHubPage({
               {t.hub.all} ({unpinnedRows.length + pinnedRows.length + (lastSessionRow && !search.trim() ? 1 : 0)})
             </h2>
             <div className="profile-grid">
-              {unpinnedRows.length === 0 && !busy ? (
+              {unpinnedRows.length === 0 && search.trim() ? (
                 <p className="view-subtitle hub-empty">{t.hub.emptySearch}</p>
               ) : null}
               {unpinnedRows.map((r) => renderCard(r))}

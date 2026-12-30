@@ -82,14 +82,13 @@ mod tests {
 
     #[test]
     fn workspace_index_accepts_records_without_desktop() {
-        let index = merge_window_sources([WindowSource::WaylandForeignToplevel(vec![
-            WindowRecord {
+        let index =
+            merge_window_sources([WindowSource::WaylandForeignToplevel(vec![WindowRecord {
                 pid: 100,
                 desktop: None,
                 title: "No WS".into(),
                 app_id: Some("app".into()),
-            },
-        ])]);
+            }])]);
         assert_eq!(index.windows().len(), 1);
         assert!(index.workspace_for_pid(100).is_none());
     }

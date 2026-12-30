@@ -13,7 +13,10 @@ use super::ActivationError;
 #[derive(Debug, Clone)]
 pub(crate) enum PlannedActivationItem {
     BrowserWarning(String),
-    BrowserLaunch { program: String, args: Vec<String> },
+    BrowserLaunch {
+        program: String,
+        args: Vec<String>,
+    },
     Application {
         spec: LaunchSpec,
         skip_detail: Option<String>,
@@ -50,10 +53,7 @@ pub(crate) fn build_planned_activation(
             });
         } else {
             let spec = LaunchSpec::from(entry);
-            items.push(PlannedActivationItem::Application {
-                spec,
-                skip_detail,
-            });
+            items.push(PlannedActivationItem::Application { spec, skip_detail });
         }
     }
 
@@ -75,7 +75,9 @@ pub struct ActivationPreviewStep {
     pub skip_detail: Option<String>,
 }
 
-pub(crate) fn preview_steps_from_plan(items: &[PlannedActivationItem]) -> Vec<ActivationPreviewStep> {
+pub(crate) fn preview_steps_from_plan(
+    items: &[PlannedActivationItem],
+) -> Vec<ActivationPreviewStep> {
     let mut out = Vec::new();
     for item in items {
         match item {
@@ -105,10 +107,7 @@ pub(crate) fn preview_steps_from_plan(items: &[PlannedActivationItem]) -> Vec<Ac
                 let (prog, args) = resolved_spawn_argv(spec);
                 let mut argv = vec![prog];
                 argv.extend(args);
-                let cwd = spec
-                    .cwd
-                    .as_ref()
-                    .map(|p| p.to_string_lossy().into_owned());
+                let cwd = spec.cwd.as_ref().map(|p| p.to_string_lossy().into_owned());
                 let would_skip = skip_detail.is_some();
                 out.push(ActivationPreviewStep {
                     step_type: "application".into(),

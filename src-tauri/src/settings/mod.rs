@@ -90,9 +90,7 @@ pub enum SettingsError {
     Io(#[from] std::io::Error),
     #[error("invalid settings JSON: {0}")]
     InvalidJson(String),
-    #[error(
-        "unsupported settings schema_version {found} (this build supports up to {supported})"
-    )]
+    #[error("unsupported settings schema_version {found} (this build supports up to {supported})")]
     UnsupportedSchemaVersion { found: u32, supported: u32 },
     #[error(transparent)]
     Validation(#[from] ProfilesRootValidationError),

@@ -2,3 +2,8 @@
   border-color: var(--danger);
   background: var(--danger-dim);
 }
+
+::selection {
+  background: color-mix(in oklch, var(--accent) 34%, transparent);
+  color: var(--fg);
+}

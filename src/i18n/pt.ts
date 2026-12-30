@@ -88,6 +88,7 @@ export const pt = {
     export: "Exportar",
     delete: "Apagar",
     working: "A processar…",
+    loading: "A carregar sessões…",
     invalid: "inválido",
     hasBrowser: "Browser",
     emptyContent: "Sem conteúdo",

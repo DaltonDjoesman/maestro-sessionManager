@@ -21,7 +21,9 @@ impl BuiltBrowserCommand {
 }
 
 /// Dispatch by [`BrowserFamily`] for session activation (includes isolation/`file://` warnings).
-pub fn build_browser_launch(block: &ProfileBrowserBlock) -> Result<BuiltBrowserCommand, BrowserError> {
+pub fn build_browser_launch(
+    block: &ProfileBrowserBlock,
+) -> Result<BuiltBrowserCommand, BrowserError> {
     match block.family {
         BrowserFamily::ChromiumLike => build_chromium_like_command(block),
         BrowserFamily::Firefox => build_firefox_command(block),
@@ -157,11 +159,7 @@ mod chromium_tests {
     use super::*;
     use crate::profiles::ProfileBrowserBlock;
 
-    fn chrome_block(
-        exe: &str,
-        user_data: Option<&str>,
-        urls: Vec<&str>,
-    ) -> ProfileBrowserBlock {
+    fn chrome_block(exe: &str, user_data: Option<&str>, urls: Vec<&str>) -> ProfileBrowserBlock {
         ProfileBrowserBlock {
             family: BrowserFamily::ChromiumLike,
             executable: exe.into(),
@@ -320,12 +318,10 @@ mod warning_tests {
             urls: vec!["https://safe.example".into()],
         };
         let cmd = build_browser_launch(&b).unwrap();
-        assert!(
-            !cmd
-                .warnings
-                .iter()
-                .any(|w| w.contains("user-data-dir is empty"))
-        );
+        assert!(!cmd
+            .warnings
+            .iter()
+            .any(|w| w.contains("user-data-dir is empty")));
     }
 
     #[test]
@@ -354,10 +350,7 @@ mod warning_tests {
             user_data_dir: Some("/data".into()),
             firefox_profile: None,
             firefox_no_remote: None,
-            urls: vec![
-                "https://ok.example".into(),
-                "FILE:///tmp/x.txt".into(),
-            ],
+            urls: vec!["https://ok.example".into(), "FILE:///tmp/x.txt".into()],
         };
         let cmd = build_browser_launch(&b).unwrap();
         assert!(

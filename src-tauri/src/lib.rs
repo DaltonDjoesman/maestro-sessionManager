@@ -7,6 +7,7 @@ mod platform;
 mod process_launcher;
 mod profiles;
 mod settings;
+mod tray;
 
 use activation::{ActivateSessionResult, ActivationPreviewStep};
 use profiles::{
@@ -158,12 +159,20 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            tray::reveal_main(app);
+        }))
         .setup(|app| {
-            let manager = SettingsManager::open_default().map_err(|e| {
-                Box::new(e) as Box<dyn std::error::Error>
-            })?;
+            let manager = SettingsManager::open_default()
+                .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
             app.manage(manager);
+            if let Err(err) = tray::install(app.handle()) {
+                eprintln!("maestro: bandeja indisponível ({err}); fechar a janela termina a app");
+            }
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            tray::on_window_event(window, event);
         })
         .invoke_handler(tauri::generate_handler![
             get_settings,

@@ -10,9 +10,7 @@ pub fn detect_browser_family(executable: &str) -> Option<BrowserFamily> {
         return None;
     }
 
-    const FIREFOX_MARKERS: &[&str] = &[
-        "firefox", "librewolf", "waterfox", "floorp", "zen-browser",
-    ];
+    const FIREFOX_MARKERS: &[&str] = &["firefox", "librewolf", "waterfox", "floorp", "zen-browser"];
     if FIREFOX_MARKERS.iter().any(|m| base.contains(m)) {
         return Some(BrowserFamily::Firefox);
     }
@@ -36,7 +34,10 @@ pub fn detect_browser_family(executable: &str) -> Option<BrowserFamily> {
         "ungoogled-chromium",
         "x-www-browser",
     ];
-    if CHROMIUM_MARKERS.iter().any(|m| base == *m || base.contains(m)) {
+    if CHROMIUM_MARKERS
+        .iter()
+        .any(|m| base == *m || base.contains(m))
+    {
         return Some(BrowserFamily::ChromiumLike);
     }
 

@@ -160,9 +160,7 @@ impl DesktopIndex {
         let mut name_matches: Vec<&DesktopEntry> = self
             .by_key
             .values()
-            .filter(|entry| {
-                entry.app_id.is_none() && lower.contains(&entry.name.to_lowercase())
-            })
+            .filter(|entry| entry.app_id.is_none() && lower.contains(&entry.name.to_lowercase()))
             .collect();
         name_matches.sort_by_key(|b| std::cmp::Reverse(b.name.len()));
         name_matches.into_iter().next()
@@ -415,9 +413,7 @@ mod tests {
 
     #[test]
     fn exec_match_keys_flatpak_bwrap() {
-        let keys = exec_match_keys(
-            "bwrap --args 42 -- /app/obsidian --ozone-platform=x11",
-        );
+        let keys = exec_match_keys("bwrap --args 42 -- /app/obsidian --ozone-platform=x11");
         assert!(keys.contains(&"obsidian".to_string()));
         assert!(keys.contains(&"/app/obsidian".to_string()));
     }
@@ -553,7 +549,9 @@ Hidden=true
             startup_wm_class: Some("obsidian".into()),
             app_id: None,
         });
-        assert!(index.match_window_title("Project - Obsidian 1.12").is_some());
+        assert!(index
+            .match_window_title("Project - Obsidian 1.12")
+            .is_some());
     }
 
     #[test]
@@ -585,8 +583,7 @@ StartupWMClass=Emacs
             app_id: None,
         });
 
-        let cursor_path =
-            "/home/user/.local/share/cursor-editor/usr/share/cursor/cursor";
+        let cursor_path = "/home/user/.local/share/cursor-editor/usr/share/cursor/cursor";
         let matched = index
             .match_process(cursor_path, "cursor", None)
             .expect("cursor match");
